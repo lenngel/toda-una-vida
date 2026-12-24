@@ -186,6 +186,10 @@ header {
 		transform-box: fill-box;
 		transform-origin: top;
 	}
+	&.playing svg {
+		transform-origin: bottom;
+		animation: rock 1.667s ease-in-out infinite;
+	}
 	&.playing .valance { animation: sway 1.667s ease-in-out infinite; }
 	&.playing .flames { animation: flicker 0.4s ease-in-out infinite alternate; }
 	.hero & {
@@ -195,8 +199,13 @@ header {
 }
 
 @keyframes sway {
-	25% { transform: skewX(5deg); }
-	75% { transform: skewX(-5deg); }
+	25% { transform: skewX(9deg); }
+	75% { transform: skewX(-9deg); }
+}
+
+@keyframes rock {
+	25% { transform: rotate(-1.5deg); }
+	75% { transform: rotate(1.5deg); }
 }
 
 @keyframes flicker {
@@ -204,7 +213,7 @@ header {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.march.playing :is(.valance, .flames) { animation: none; }
+	.march.playing :is(svg, .valance, .flames) { animation: none; }
 }
 
 .wiki {
