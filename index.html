@@ -4,11 +4,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>Toda una vida</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 <body>
+<dialog class="letter" aria-labelledby="letter-title">
+<form>
+<h2 id="letter-title">Dudas y correcciones</h2>
+<p class="place"></p>
+<label>Tu nombre<input name="name" maxlength="80" autocomplete="name" required></label>
+<label>Tu mensaje<textarea name="text" rows="6" maxlength="8000" required></textarea></label>
+<p class="outcome" role="status">Lo leeremos antes de cambiar nada en la página.</p>
+<div class="actions"><button type="button" class="close">Cerrar</button><button type="submit">Enviar</button></div>
+</form>
+</dialog>
 <script src="reader.js" type="module"></script>
 </body>
 </html>

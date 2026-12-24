@@ -2,6 +2,8 @@ const COVER = 'portada';
 const [key] = address();
 const scrolls = new Map();
 const march = new Audio();
+const letter = document.querySelector('.letter');
+const WELCOME = letter.querySelector('.outcome').textContent;
 let book, palio, shown, followed = false;
 
 start();
@@ -18,7 +20,10 @@ async function start() {
 	addEventListener('click', ({ target }) => {
 		if (target.closest('.march')) march.paused ? march.play() : march.pause();
 		if (target.closest('a[href^="#"]')) followed = true;
+		if (target.closest('.write')) openLetter();
+		if (target.closest('.letter .close')) letter.close();
 	});
+	letter.addEventListener('submit', send);
 	addEventListener('scroll', () => scrolls.set(shown, scrollY), { passive: true });
 	addEventListener('hashchange', show);
 	show();
@@ -60,6 +65,10 @@ function render(page) {
 <details class="menu"><summary>Páginas</summary><nav aria-label="Páginas"></nav></details>
 <main class="article">${html}</main>
 </div>`;
+	if (book.mailbox) {
+		document.body.insertAdjacentHTML('beforeend', '<button class="write">¿Dudas o correcciones? Escríbenos</button>');
+		document.body.append(letter);
+	}
 	showMarch();
 	for (const image of document.querySelectorAll('img[data-photo]')) image.src = book.photos[image.dataset.photo];
 	const nav = document.querySelector('nav');
@@ -71,6 +80,49 @@ function render(page) {
 		wide.onchange = () => menu.open = wide.matches;
 	}
 	for (const link of document.querySelectorAll('a[href^="#/"]')) link.setAttribute('href', `#${key}${link.getAttribute('href').slice(1)}`);
+}
+
+function openLetter() {
+	const { page } = document.body.dataset;
+	const section = [...document.querySelectorAll('.article :is(h2, h3)')].findLast(heading => heading.getBoundingClientRect().top < innerHeight / 2);
+	letter.querySelector('.place').textContent = page === COVER ? 'Sobre la portada' : `Sobre «${book.pages[page].label}»${section ? `, en «${section.textContent}»` : ''}`;
+	letter.querySelector('.outcome').textContent = WELCOME;
+	letter.showModal();
+}
+
+async function send(event) {
+	event.preventDefault();
+	const { name, text } = event.target.elements;
+	const button = letter.querySelector('[type=submit]');
+	const outcome = letter.querySelector('.outcome');
+	button.disabled = true;
+	outcome.textContent = 'Enviando…';
+	try {
+		const body = await sealLetter({ name: name.value, text: text.value, place: letter.querySelector('.place').textContent });
+		const answer = await fetch(`https://api.github.com/repos/${book.mailbox.repository}/issues`, {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${book.mailbox.token}`, 'Content-Type': 'application/json' },
+			body: JSON.stringify({ title: 'Letter', body }),
+		});
+		if (!answer.ok) throw new Error(answer.status);
+		text.value = '';
+		outcome.textContent = '¡Enviado! Gracias por ayudarnos.';
+	} catch {
+		outcome.textContent = 'No se ha podido enviar. Tu mensaje sigue aquí: comprueba la conexión y vuelve a intentarlo.';
+	}
+	button.disabled = false;
+}
+
+// Only the Pi has the private half of the mailbox key, so whoever has the link cannot read other people's letters.
+async function sealLetter(content) {
+	const curve = { name: 'ECDH', namedCurve: 'P-256' };
+	const mailbox = await crypto.subtle.importKey('raw', Uint8Array.from(atob(book.mailbox.key), character => character.charCodeAt()), curve, false, []);
+	const own = await crypto.subtle.generateKey(curve, false, ['deriveKey']);
+	const secret = await crypto.subtle.deriveKey({ name: 'ECDH', public: mailbox }, own.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+	const iv = crypto.getRandomValues(new Uint8Array(12));
+	const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, secret, new TextEncoder().encode(JSON.stringify(content)));
+	const bytes = [await crypto.subtle.exportKey('raw', own.publicKey), iv, sealed].flatMap(part => [...new Uint8Array(part)]);
+	return btoa(bytes.map(byte => String.fromCharCode(byte)).join(''));
 }
 
 function showMarch() {
