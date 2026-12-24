@@ -18,13 +18,16 @@
 	--velvet: #0e4623;
 	--gold: #d6b25e;
 	--cream: #fdf9ec;
-	--background: #fdf9ec;
-	--text: #1d2820;
-	--quiet: #4c5c50;
+	--background: #fbf8f0;
+	--text: #24302a;
+	--quiet: #56615a;
+	--accent: #7d5f18;
+	--line: #e2d9bf;
+	--sheet: #fffefa;
+	--bubble: #e2eed7;
 	--green: #145b2e;
 	--green-hover: #0a3519;
 	--heading: #145b2e;
-	--quote: #edf0dc;
 	@media (prefers-color-scheme: dark) {
 		--background: #08210f;
 		--text: #f2eedd;
@@ -32,7 +35,10 @@
 		--green: #8fd6a4;
 		--green-hover: #bdeccb;
 		--heading: #dfc27a;
-		--quote: #113319;
+		--accent: #d6b25e;
+		--line: #2c4f36;
+		--sheet: #0e2c17;
+		--bubble: #1c4a2a;
 	}
 }
 
@@ -50,12 +56,13 @@ body {
 	overflow-x: clip;
 	background: var(--background);
 	color: var(--text);
-	font: 400 1.375rem/1.5 'EB Garamond', Garamond, Georgia, serif;
+	font: 400 1.25rem/1.6 'EB Garamond', Garamond, Georgia, serif;
 	overflow-wrap: break-word;
 }
 
-h1, h2, h3 {
-	line-height: 1.15;
+h1, h2, h3, h4 {
+	font-weight: 500;
+	line-height: 1.12;
 	text-wrap: balance;
 }
 
@@ -75,7 +82,9 @@ h1, h2, h3 {
 
 a {
 	color: var(--green);
-	text-underline-offset: 0.15em;
+	text-decoration-color: var(--gold);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
 	&:hover { color: var(--green-hover); }
 }
 
@@ -91,7 +100,6 @@ a {
 	padding: 0 max(1.5rem, (100% - 40rem) / 2) 5rem;
 	& h1 {
 		font-size: clamp(3.25rem, 13vw, 6rem);
-		font-weight: 800;
 		line-height: 0.95;
 	}
 }
@@ -130,14 +138,15 @@ a {
 	& .note {
 		margin-top: 2rem;
 		padding: 1.25rem 1.5rem;
-		background: var(--quote);
+		border: 1px solid var(--line);
+		background: var(--sheet);
 	}
 	& .enter {
-		align-self: flex-start;
+		align-self: center;
 		padding: 0.75rem 1.5rem;
 		background: var(--velvet);
 		color: var(--gold);
-		font-weight: 700;
+		font-weight: 500;
 		text-decoration: none;
 		&:is(:hover, :focus-visible) {
 			background: #1b703b;
@@ -156,7 +165,7 @@ header {
 	& .name {
 		color: var(--gold);
 		font-size: 1.5rem;
-		font-weight: 800;
+		font-weight: 500;
 		line-height: 1.1;
 		text-decoration: none;
 		&:hover {
@@ -286,7 +295,7 @@ header {
 	padding: 1.5rem 1.5rem 5rem;
 	@media (min-width: 60rem) {
 		display: grid;
-		grid-template-columns: 15rem minmax(0, 44rem);
+		grid-template-columns: 13rem minmax(0, 38rem) 13rem;
 		justify-content: center;
 		gap: 4rem;
 		padding-top: 3rem;
@@ -297,7 +306,6 @@ header {
 	& summary {
 		padding: 0.5rem 0;
 		color: var(--green);
-		font-weight: 700;
 		cursor: pointer;
 	}
 	& nav {
@@ -311,7 +319,7 @@ header {
 		&:hover { text-decoration: underline; }
 		&[aria-current] {
 			color: var(--text);
-			font-weight: 700;
+			font-style: italic;
 		}
 	}
 	@media (min-width: 60rem) {
@@ -325,52 +333,217 @@ header {
 .article {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
+	gap: 1.5rem;
 	min-width: 0;
 	& h1 {
-		font-size: clamp(2.25rem, 7vw, 3.25rem);
-		font-weight: 800;
+		font-size: clamp(2.5rem, 12vw, 4rem);
+		text-align: center;
 	}
-	& h2 {
-		padding-top: 1.75rem;
-		color: var(--heading);
-		font-size: 1.875rem;
+	& .lead {
+		color: var(--quiet);
+		font-size: 1.375rem;
+		font-style: italic;
+		line-height: 1.45;
+		text-align: center;
+		text-wrap: balance;
+		hyphens: none;
 	}
 	& h3 {
 		padding-top: 1rem;
-		font-size: 1.5rem;
+		font-size: 1.625rem;
+		font-style: italic;
+	}
+	& h4 {
+		padding-top: 0.75rem;
+		font-size: 1.375rem;
+		font-weight: 600;
 	}
 	& ul, & ol {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding-left: 1.5rem;
+		padding-left: 1.25rem;
 	}
+	& figure { margin: 0.75rem -1.5rem; }
+	& figure img {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		height: auto;
+		max-height: 85vh;
+		margin-inline: auto;
+	}
+	& figcaption {
+		padding: 0.625rem 1.5rem 0;
+		color: var(--quiet);
+		font-size: 1.0625rem;
+		font-style: italic;
+		line-height: 1.4;
+		text-align: center;
+		text-wrap: balance;
+	}
+	/* Every quote in the book is a message from the family's WhatsApp: his to the right, other people's to the left. */
 	& blockquote {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1.25rem 1.5rem;
-		background: var(--quote);
-	}
-	& figure {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		padding-block: 0.5rem;
-	}
-	& img {
-		display: block;
-		max-width: 100%;
-		max-height: 85vh;
-		width: auto;
-		height: auto;
-		align-self: flex-start;
-	}
-	& figcaption {
-		color: var(--quiet);
-		font-size: 1.125rem;
+		gap: 0.75rem;
+		align-self: flex-end;
+		max-width: 88%;
+		padding: 0.875rem 1.125rem;
+		border-radius: 1.125rem 1.125rem 0.25rem 1.125rem;
+		background: var(--bubble);
 		line-height: 1.4;
+		& p {
+			text-align: left;
+			hyphens: none;
+		}
+	}
+	[data-page=recuerdos] & blockquote {
+		align-self: flex-start;
+		border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+	}
+}
+
+.chapter {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding-top: 2.5rem;
+	& h2 {
+		padding-bottom: 0.5rem;
+		color: var(--heading);
+		font-size: 2.125rem;
+		text-align: center;
+		&::before {
+			content: '';
+			display: block;
+			height: 1rem;
+			margin-bottom: 1.5rem;
+			background: url(ornament.svg) center / contain no-repeat;
+		}
+	}
+}
+
+:is(.initial, .hero + p)::first-letter {
+	float: left;
+	padding: 0.06em 0.09em 0 0;
+	color: var(--heading);
+	font-size: 3.7em;
+	font-weight: 500;
+	line-height: 0.76;
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.75rem 1.25rem;
+	line-height: 1.35;
+	& dt {
+		color: var(--accent);
+		font-style: italic;
+	}
+	& dd::first-letter { text-transform: uppercase; }
+}
+
+.cite {
+	position: relative;
+	padding: 0 0 0 0.1em;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font: 500 0.7em/1 'EB Garamond', Garamond, Georgia, serif;
+	vertical-align: 0.5em;
+	cursor: pointer;
+	&:hover { text-decoration: underline; }
+	/* A finger needs more room than the number. */
+	&::after {
+		content: '';
+		position: absolute;
+		inset: -0.75rem -0.5rem;
+	}
+}
+
+.source {
+	position: absolute;
+	width: max-content;
+	max-width: min(22rem, 100vw - 2rem);
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--gold);
+	background: var(--sheet);
+	font-size: 1.0625rem;
+	line-height: 1.4;
+	&:focus { outline: none; }
+}
+
+.clipping {
+	display: flow-root;
+	margin-inline: -0.5rem;
+	padding: 0 1.25rem;
+	border: 1px solid var(--line);
+	background: var(--sheet);
+	&[open] { padding-bottom: 1.5rem; }
+	&:not([open]):hover { border-color: var(--gold); }
+	& > :not(summary) { margin-top: 1.125rem; }
+	& > p:first-of-type {
+		margin-top: 0;
+		color: var(--quiet);
+		font-size: 1.0625rem;
+		text-align: center;
+		text-wrap: balance;
+		hyphens: none;
+	}
+	& > figure { margin-inline: -1.25rem; }
+	& summary {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-inline: -1.25rem;
+		padding: 1.25rem;
+		list-style: none;
+		cursor: pointer;
+		&::-webkit-details-marker { display: none; }
+		&::after {
+			content: '';
+			flex: none;
+			width: 0.6rem;
+			height: 0.6rem;
+			border: solid var(--accent);
+			border-width: 0 2px 2px 0;
+			transform: translateY(-25%) rotate(45deg);
+		}
+	}
+	& .headline { flex: 1; min-width: 0; }
+	& h3 {
+		padding: 0;
+		color: var(--heading);
+		font-size: 1.5rem;
+		font-style: normal;
+	}
+	& .paper {
+		padding-top: 0.3rem;
+		color: var(--quiet);
+		font-size: 1.0625rem;
+		line-height: 1.35;
+		text-align: left;
+		hyphens: none;
+	}
+	& .thumb {
+		flex: none;
+		width: 5rem;
+		height: 5rem;
+		object-fit: cover;
+		object-position: 60% 25%;
+	}
+	&[open] summary {
+		padding-block: 1.75rem 0.75rem;
+		&::after { transform: translateY(25%) rotate(225deg); }
+		& :is(.paper, .thumb) { display: none; }
+		& h3 {
+			padding-left: 1.6rem;
+			font-size: 2rem;
+			font-weight: 600;
+			text-align: center;
+		}
 	}
 }
 
