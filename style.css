@@ -15,21 +15,24 @@
 
 :root {
 	color-scheme: light dark;
-	--background: #ffffff;
-	--text: #1c2420;
-	--quiet: #4f5f56;
-	--green: #0b6b3a;
-	--green-hover: #084d2a;
-	--on-green: #ffffff;
-	--quote: #edf5f0;
+	--velvet: #0e4623;
+	--gold: #d6b25e;
+	--cream: #fdf9ec;
+	--background: #fdf9ec;
+	--text: #1d2820;
+	--quiet: #4c5c50;
+	--green: #145b2e;
+	--green-hover: #0a3519;
+	--heading: #145b2e;
+	--quote: #edf0dc;
 	@media (prefers-color-scheme: dark) {
-		--background: #121a16;
-		--text: #e6ede9;
-		--quiet: #a9b8b0;
-		--green: #7fd0a2;
-		--green-hover: #a9e4c2;
-		--on-green: #0d2015;
-		--quote: #1c2822;
+		--background: #08210f;
+		--text: #f2eedd;
+		--quiet: #b9c4b2;
+		--green: #8fd6a4;
+		--green-hover: #bdeccb;
+		--heading: #dfc27a;
+		--quote: #113319;
 	}
 }
 
@@ -44,6 +47,7 @@ html {
 }
 
 body {
+	overflow-x: clip;
 	background: var(--background);
 	color: var(--text);
 	font: 400 1.25rem/1.6 Alegreya, Georgia, serif;
@@ -70,22 +74,45 @@ a {
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;
-	max-width: 40rem;
-	margin: 0 auto;
-	padding: clamp(3rem, 12vh, 7rem) 1.5rem 5rem;
+	padding: 0 max(1.5rem, (100% - 40rem) / 2) 5rem;
 	& h1 {
-		color: var(--green);
 		font-size: clamp(3.25rem, 13vw, 6rem);
 		font-weight: 800;
 		line-height: 0.95;
 	}
 }
 
-.cover {
-	& .byline {
-		padding-bottom: 1.5rem;
-		color: var(--quiet);
+.closed {
+	padding-top: 5rem;
+	& h1 { color: var(--heading); }
+}
+
+.hero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	margin: 0 calc(50% - 50vw) 2.5rem;
+	padding: 2rem 1.5rem 1.5rem;
+	color: var(--cream);
+	text-align: center;
+	& h1 { color: var(--gold); }
+}
+
+.hero, header {
+	position: relative;
+	background: var(--velvet);
+	& :focus-visible { outline-color: var(--gold); }
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 100% 0 auto;
+		height: 1.25rem;
+		background: url(valance.svg) repeat-x center top / 2.5rem 1.25rem;
 	}
+}
+
+.cover {
 	& .note {
 		margin-top: 2rem;
 		padding: 1.25rem 1.5rem;
@@ -94,25 +121,76 @@ a {
 	& .enter {
 		align-self: flex-start;
 		padding: 0.75rem 1.5rem;
-		background: var(--green);
-		color: var(--on-green);
+		background: var(--velvet);
+		color: var(--gold);
 		font-weight: 700;
 		text-decoration: none;
-		&:hover { background: var(--green-hover); }
+		&:is(:hover, :focus-visible) {
+			background: #1b703b;
+			color: var(--cream);
+		}
 	}
 }
 
 header {
-	padding: 1rem 1.5rem;
-	background: var(--green);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+	padding: 0.5rem 1.5rem;
 	& .name {
-		color: var(--on-green);
+		color: var(--gold);
 		font-size: 1.5rem;
 		font-weight: 800;
+		line-height: 1.1;
 		text-decoration: none;
-		&:hover { text-decoration: underline; }
-		&:focus-visible { outline-color: var(--on-green); }
+		&:hover {
+			color: var(--cream);
+			text-decoration: underline;
+		}
 	}
+}
+
+.march {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem;
+	border: 0;
+	background: none;
+	color: var(--cream);
+	font: 500 1.125rem/1.2 Alegreya, Georgia, serif;
+	cursor: pointer;
+	&:hover span { text-decoration: underline; }
+	& svg {
+		display: block;
+		flex: none;
+		width: 3rem;
+	}
+	& .valance {
+		transform-box: fill-box;
+		transform-origin: top;
+	}
+	&.playing .valance { animation: sway 1.667s ease-in-out infinite; }
+	&.playing .flames { animation: flicker 0.4s ease-in-out infinite alternate; }
+	.hero & {
+		flex-direction: column;
+		& svg { width: clamp(9rem, 34vw, 13rem); }
+	}
+}
+
+@keyframes sway {
+	25% { transform: skewX(5deg); }
+	75% { transform: skewX(-5deg); }
+}
+
+@keyframes flicker {
+	to { opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.march.playing :is(.valance, .flames) { animation: none; }
 }
 
 .wiki {
@@ -169,7 +247,7 @@ header {
 	}
 	& h2 {
 		padding-top: 1.75rem;
-		color: var(--green);
+		color: var(--heading);
 		font-size: 1.875rem;
 	}
 	& h3 {
@@ -224,7 +302,7 @@ header {
 		vertical-align: top;
 		overflow-wrap: normal;
 	}
-	& th { color: var(--green); }
+	& th { color: var(--heading); }
 	@media (max-width: 40rem) {
 		& table { min-width: 0; }
 		& thead { display: none; }

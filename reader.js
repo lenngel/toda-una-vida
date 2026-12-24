@@ -1,19 +1,24 @@
 const COVER = 'portada';
 const [key] = address();
 const scrolls = new Map();
-let book, shown, followed = false;
+const march = new Audio();
+march.preload = 'none';
+march.src = 'march.mp3';
+let book, palio, shown, followed = false;
 
 start();
 
 async function start() {
 	try {
-		book = await open(key);
+		[book, palio] = await Promise.all([open(key), fetch('palio.svg').then(answer => answer.text())]);
 	} catch {
 		document.body.innerHTML = '<main class="closed"><h1>Toda una vida</h1><p>Esta página solo se abre con el enlace completo. Vuelve a tocarlo en el mensaje donde te lo mandaron y, si no funciona, pide que te lo manden otra vez.</p></main>';
 		return;
 	}
 	history.scrollRestoration = 'manual';
+	for (const change of ['play', 'pause', 'ended']) march.addEventListener(change, showMarch);
 	addEventListener('click', ({ target }) => {
+		if (target.closest('.march')) march.paused ? march.play() : march.pause();
 		if (target.closest('a[href^="#"]')) followed = true;
 	});
 	addEventListener('scroll', () => scrolls.set(shown, scrollY), { passive: true });
@@ -49,11 +54,14 @@ function render(page) {
 	const { title, html } = book.pages[page];
 	document.body.dataset.page = page;
 	document.title = page === COVER ? 'Toda una vida' : `${title} | Toda una vida`;
-	document.body.innerHTML = page === COVER ? `<main class="cover">${html}</main>` : `<header><a class="name" href="#/${COVER}">Toda una vida</a></header>
+	const button = `<button class="march">${palio}<span></span></button>`;
+	document.body.innerHTML = page === COVER ? `<main class="cover">${html.replace('<!--march-->', button)}</main>` : `<header><a class="name" href="#/${COVER}">Toda una vida</a>${button}</header>
 <div class="wiki">
 <details class="menu"><summary>Páginas</summary><nav aria-label="Páginas"></nav></details>
 <main class="article">${html}</main>
 </div>`;
+	showMarch();
+	for (const image of document.querySelectorAll('img[data-photo]')) image.src = book.photos[image.dataset.photo];
 	const nav = document.querySelector('nav');
 	if (nav) {
 		nav.innerHTML = Object.entries(book.pages).filter(([name]) => name !== COVER).map(([name, { label }]) => `<a href="#/${name}"${name === page ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -63,4 +71,10 @@ function render(page) {
 		wide.onchange = () => menu.open = wide.matches;
 	}
 	for (const link of document.querySelectorAll('a[href^="#/"]')) link.setAttribute('href', `#${key}${link.getAttribute('href').slice(1)}`);
+}
+
+function showMarch() {
+	const button = document.querySelector('.march');
+	button.classList.toggle('playing', !march.paused);
+	button.querySelector('span').textContent = march.paused ? 'Tocar la marcha' : 'Parar la marcha';
 }
