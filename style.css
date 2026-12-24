@@ -188,9 +188,9 @@ header {
 	}
 	&.playing svg {
 		transform-origin: bottom;
-		animation: rock 1.667s ease-in-out infinite;
+		animation: rock 1.558s ease-in-out infinite;
 	}
-	&.playing .valance { animation: sway 1.667s ease-in-out infinite; }
+	&.playing .valance { animation: sway 1.558s ease-in-out infinite; }
 	&.playing .flames { animation: flicker 0.4s ease-in-out infinite alternate; }
 	.hero & {
 		flex-direction: column;

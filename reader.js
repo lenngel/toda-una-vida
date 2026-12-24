@@ -2,15 +2,13 @@ const COVER = 'portada';
 const [key] = address();
 const scrolls = new Map();
 const march = new Audio();
-march.preload = 'none';
-march.src = 'sumomo-march/march.mp3';
 let book, palio, shown, followed = false;
 
 start();
 
 async function start() {
 	try {
-		[book, palio] = await Promise.all([open(key), fetch('palio.svg').then(answer => answer.text())]);
+		[book, palio] = await Promise.all([unseal('book.bin').then(bytes => JSON.parse(new TextDecoder().decode(bytes))), fetch('palio.svg').then(answer => answer.text())]);
 	} catch {
 		document.body.innerHTML = '<main class="closed"><h1>Toda una vida</h1><p>Esta página solo se abre con el enlace completo. Vuelve a tocarlo en el mensaje donde te lo mandaron y, si no funciona, pide que te lo manden otra vez.</p></main>';
 		return;
@@ -24,17 +22,19 @@ async function start() {
 	addEventListener('scroll', () => scrolls.set(shown, scrollY), { passive: true });
 	addEventListener('hashchange', show);
 	show();
+	// Loaded ahead of the tap: Safari only plays sound right after one.
+	march.src = URL.createObjectURL(new Blob([await unseal('march.bin')], { type: 'audio/mpeg' }));
 }
 
 function address() {
 	return location.hash.slice(1).split('/').map(decodeURIComponent);
 }
 
-async function open(key) {
-	const sealed = new Uint8Array(await (await fetch('book.bin', { cache: 'no-cache' })).arrayBuffer());
+async function unseal(file) {
+	const sealed = new Uint8Array(await (await fetch(file, { cache: 'no-cache' })).arrayBuffer());
 	const bytes = Uint8Array.from(atob(key.replaceAll('-', '+').replaceAll('_', '/')), character => character.charCodeAt());
 	const secret = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
-	return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: sealed.slice(0, 12) }, secret, sealed.slice(12))));
+	return crypto.subtle.decrypt({ name: 'AES-GCM', iv: sealed.slice(0, 12) }, secret, sealed.slice(12));
 }
 
 function show() {
