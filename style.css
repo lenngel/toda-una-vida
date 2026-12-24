@@ -176,6 +176,7 @@ header {
 	color: var(--cream);
 	font: 500 1.125rem/1.2 'EB Garamond', Garamond, Georgia, serif;
 	cursor: pointer;
+	text-align: left;
 	&:hover span { text-decoration: underline; }
 	& svg {
 		display: block;
@@ -191,6 +192,22 @@ header {
 	.hero & {
 		flex-direction: column;
 		& svg { width: clamp(9rem, 34vw, 13rem); }
+	}
+}
+
+.reader:has(+ .player iframe) { padding-bottom: 14rem; }
+
+.player {
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 1;
+	& iframe {
+		display: block;
+		width: min(20rem, 100vw - 2rem);
+		height: 12.5rem;
+		border: 2px solid var(--gold);
+		background: var(--velvet);
 	}
 }
 
